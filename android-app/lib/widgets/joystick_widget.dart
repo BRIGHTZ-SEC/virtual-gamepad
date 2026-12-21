@@ -28,11 +28,12 @@ class JoystickWidget extends StatefulWidget {
 
 class _JoystickWidgetState extends State<JoystickWidget> {
   Offset _knob = Offset.zero; // relative to center, in [-1,1] * radius
+  bool _clickDown = false;
 
   void _updateFromLocal(Offset localPos, double radius) {
     final center = Offset(radius, radius);
     var delta = localPos - center;
-    final maxLen = radius - 26; // leave room so knob doesn't clip
+    final maxLen = (radius - 26).clamp(10.0, radius); // leave room so knob doesn't clip
     if (delta.distance > maxLen) {
       delta = Offset.fromDirection(delta.direction, maxLen);
     }
@@ -47,42 +48,84 @@ class _JoystickWidgetState extends State<JoystickWidget> {
     widget.onChanged(0, 0);
   }
 
+  void _releaseClick() {
+    if (_clickDown) {
+      _clickDown = false;
+      widget.onClick?.call(false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final radius = widget.size / 2;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        GestureDetector(
-          onPanStart: (d) => _updateFromLocal(d.localPosition, radius),
-          onPanUpdate: (d) => _updateFromLocal(d.localPosition, radius),
-          onPanEnd: (_) {
-            _reset();
-            widget.onClick?.call(false);
+        Listener(
+          onPointerDown: (_) {
+            // Don't move the knob on a simple tap (L3/R3 click). Movement is
+            // tracked on pointer move to avoid accidental analog jitter.
           },
-          onPanCancel: () {
+          onPointerMove: (e) => _updateFromLocal(e.localPosition, radius),
+          onPointerUp: (_) {
             _reset();
-            widget.onClick?.call(false);
+            _releaseClick();
           },
-          onTapDown: widget.onClick == null ? null : (_) => widget.onClick!(true),
-          onTapUp: widget.onClick == null ? null : (_) => widget.onClick!(false),
-          onTapCancel: widget.onClick == null ? null : () => widget.onClick!(false),
-          child: Container(
-            width: widget.size,
-            height: widget.size,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.stickFill,
-            ),
-            child: Center(
-              child: Transform.translate(
-                offset: _knob,
-                child: Container(
-                  width: widget.size * 0.5,
-                  height: widget.size * 0.5,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
+          onPointerCancel: (_) {
+            _reset();
+            _releaseClick();
+          },
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            // Tap is used only for stick-click (L3/R3). We don't reset position
+            // on tap end because Listener already handles pointer lifecycle.
+            onTapDown: widget.onClick == null
+                ? null
+                : (_) {
+                    _clickDown = true;
+                    widget.onClick!(true);
+                  },
+            onTapUp: widget.onClick == null ? null : (_) => _releaseClick(),
+            onTapCancel: widget.onClick == null ? null : _releaseClick,
+            child: Container(
+              width: widget.size,
+              height: widget.size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.stickFill,
+                border: Border.all(color: AppColors.stickBorder, width: 3),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.35),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Center(
+                child: Transform.translate(
+                  offset: _knob,
+                  child: Container(
+                    width: widget.size * 0.5,
+                    height: widget.size * 0.5,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.25),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: widget.onClick == null
+                        ? null
+                        : Icon(
+                            Icons.keyboard_arrow_down,
+                            size: widget.size * 0.16,
+                            color: AppColors.stickFill.withOpacity(0.25),
+                          ),
                   ),
                 ),
               ),

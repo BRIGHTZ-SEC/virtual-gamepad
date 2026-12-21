@@ -1,24 +1,33 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const gradientTop = Color(0xFF0F0C29);
-  static const gradientBottom = Color(0xFF302B63);
+  // Backgrounds / accents
+  static const gradientTop = Color(0xFF0B1020);
+  static const gradientBottom = Color(0xFF1A2340);
 
-  static const accent = Color(0xFFFF00E5);
-  static const accentLight = Color(0xFF32DBFF);
+  static const accent = Color(0xFF7C4DFF);
+  static const accentLight = Color(0xFF5EE7FF);
 
-  static const iconBg = Color(0xFF8A2BE2);
+  static const iconBg = Color(0xFF5B6CFF);
 
-  static const Color stickBorder = Color(0xFF2C2F33);
-  static const Color activeAccent = Color(0xFF00E6FF);
+  static const Color stickBorder = Color(0xFF2A3147);
+  static const Color activeAccent = Color(0xFF5EE7FF);
 
-  static const gamepadTop = Color(0xFF0F0C29);
-  static const gamepadBottom = Color(0xFF302B63);
+  static const gamepadTop = Color(0xFF121A2E);
+  static const gamepadBottom = Color(0xFF0A0F1D);
 
-  static const buttonA = Color(0xFF00FF85);
-  static const buttonB = Color(0xFFFF1744);
-  static const buttonX = Color(0xFF00BFFF);
-  static const buttonY = Color(0xFFFFD600);
+  // Xbox-style face buttons
+  static const buttonA = Color(0xFF6CCB5F);
+  static const buttonB = Color(0xFFE85D5D);
+  static const buttonX = Color(0xFF4FC3F7);
+  static const buttonY = Color(0xFFF2C94C);
 
-  static const stickFill = Color(0xFF4B0082);
+  // PlayStation-style symbol colors
+  static const psTriangle = Color(0xFF40D6A5);
+  static const psCircle = Color(0xFFFF6B8A);
+  static const psCross = Color(0xFF7AA7FF);
+  static const psSquare = Color(0xFFF3A6D8);
+
+  static const stickFill = Color(0xFF2A3557);
+  static const controlFill = Color(0xFF222B45);
 }

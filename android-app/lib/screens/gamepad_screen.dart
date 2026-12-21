@@ -726,9 +726,9 @@ class _GamepadScreenState extends State<GamepadScreen> {
       backgroundColor: AppColors.gamepadBottom,
       body: Container(
         decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment.center,
-            radius: 1.4,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
             colors: [AppColors.gamepadTop, AppColors.gamepadBottom],
           ),
         ),
@@ -1022,7 +1022,7 @@ class _FaceButtons extends StatelessWidget {
             top: 0,
             child: _face(
               bit: Protocol.bitY,
-              color: AppColors.buttonY,
+              color: _isPs ? AppColors.psTriangle : AppColors.buttonY,
               psGlyph: _PsGlyph.triangle,
             ),
           ),
@@ -1031,7 +1031,7 @@ class _FaceButtons extends StatelessWidget {
             bottom: 0,
             child: _face(
               bit: Protocol.bitA,
-              color: AppColors.buttonA,
+              color: _isPs ? AppColors.psCross : AppColors.buttonA,
               psGlyph: _PsGlyph.cross,
             ),
           ),
@@ -1040,7 +1040,7 @@ class _FaceButtons extends StatelessWidget {
             left: 0,
             child: _face(
               bit: Protocol.bitX,
-              color: AppColors.buttonX,
+              color: _isPs ? AppColors.psSquare : AppColors.buttonX,
               psGlyph: _PsGlyph.square,
             ),
           ),
@@ -1049,7 +1049,7 @@ class _FaceButtons extends StatelessWidget {
             right: 0,
             child: _face(
               bit: Protocol.bitB,
-              color: AppColors.buttonB,
+              color: _isPs ? AppColors.psCircle : AppColors.buttonB,
               psGlyph: _PsGlyph.circle,
             ),
           ),
@@ -1065,6 +1065,8 @@ class _FaceButtons extends StatelessWidget {
   }) {
     if (_isPs) {
       // Tombol PlayStation: bodies gelap dengan simbol berwarna dan border.
+      // Warna mengikuti konvensi PlayStation (triangle hijau, circle merah,
+      // cross biru, square pink) agar terasa seperti PS2/DualShock.
       return GamepadButtonWidget(
         label: '',
         size: buttonSize,

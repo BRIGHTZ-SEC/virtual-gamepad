@@ -54,7 +54,7 @@ class ButtonConfig {
 enum ButtonLayout {
   classic('classic', 'Classic'),
   xbox('xbox', 'Xbox'),
-  playstation('ps', 'PlayStation');
+  playstation('ps', 'PlayStation (PS2)');
 
   final String key;
   final String label;

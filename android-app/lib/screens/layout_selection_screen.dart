@@ -90,7 +90,7 @@ class _LayoutSelectionScreenState extends State<LayoutSelectionScreen> {
                       layout: ButtonLayout.playstation,
                       selected: _selected == ButtonLayout.playstation,
                       painter: _PsPreviewPainter(),
-                      subtitle: 'Segitiga / Bulat / Silang / Kotak ala DualSense',
+                      subtitle: 'Segitiga / Bulat / Silang / Kotak ala PlayStation (PS2/PS)',
                       onTap: () => _choose(ButtonLayout.playstation),
                     ),
                     const SizedBox(height: 14),

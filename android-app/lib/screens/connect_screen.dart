@@ -62,9 +62,12 @@ class _ConnectScreenState extends State<ConnectScreen> {
     });
   }
 
+  bool _navigatingToGamepad = false;
+
   void _onStatus(ConnectionStatus status) {
     if (!mounted) return;
     if (status == ConnectionStatus.connected) {
+      if (_navigatingToGamepad) return;
       setState(() => _connecting = false);
       _openLayoutSelection();
     } else if (status == ConnectionStatus.error) {
@@ -79,9 +82,13 @@ class _ConnectScreenState extends State<ConnectScreen> {
   /// Classic) sebelum masuk ke gamepad. Layar ini tidak bisa ditutup dengan
   /// tombol back, jadi pengguna selalu memilih salah satu layout.
   Future<void> _openLayoutSelection() async {
-    if (!mounted) return;
+    if (!mounted || _navigatingToGamepad) return;
+    _navigatingToGamepad = true;
     final settings = await GamepadSettings.create();
-    if (!mounted) return;
+    if (!mounted) {
+      _navigatingToGamepad = false;
+      return;
+    }
 
     final chosen = await Navigator.of(context).push<ButtonLayout>(
       MaterialPageRoute(
@@ -94,10 +101,17 @@ class _ConnectScreenState extends State<ConnectScreen> {
 
     // Guard: bila layar ditutup tanpa memilih (mis. context sudah tidak
     // valid), jangan coba lanjut ke gamepad.
-    if (!mounted || chosen == null) return;
+    if (!mounted || chosen == null) {
+      _navigatingToGamepad = false;
+      if (mounted) {
+        // Put us back into a clean state so user can reconnect.
+        _socket.disconnect();
+        setState(() => _connecting = false);
+      }
+      return;
+    }
 
-    await Navigator.of(context)
-        .push(
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => GamepadScreen(
           socket: _socket,
@@ -108,6 +122,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
     );
 
     if (!mounted) return;
+    _navigatingToGamepad = false;
     setState(() => _error = null);
     _found.clear();
     SystemChrome.setPreferredOrientations([
@@ -126,14 +141,14 @@ class _ConnectScreenState extends State<ConnectScreen> {
     await _socket.connect(ip, deviceName: 'Phone');
 
     Future.delayed(const Duration(seconds: 3), () {
-      if (mounted && _connecting) {
+      if (mounted && _connecting && !_navigatingToGamepad) {
         setState(() {
           _connecting = false;
           _error = 'No response from $ip.\n\n'
-              '• Make sure VirtualGamepadHost.exe is running on the PC\n'
-              '• Confirm both devices are on the same WiFi network\n'
-              '• Check Windows Firewall allowed the app (all network types)\n'
-              '• Port ${Protocol.port}/UDP must be reachable';
+              '\u2022 Make sure VirtualGamepadHost.exe is running on the PC\n'
+              '\u2022 Confirm both devices are on the same WiFi network\n'
+              '\u2022 Check Windows Firewall allowed the app (all network types)\n'
+              '\u2022 Port ${Protocol.port}/UDP must be reachable';
         });
       }
     });
@@ -188,7 +203,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800)),
                         const SizedBox(height: 2),
-                        Text('FREE FOREVER · WIFI CONTROLLER',
+                        Text('FREE FOREVER \u2022 WIFI CONTROLLER',
                             style: TextStyle(
                               color: Colors.white.withOpacity(0.75),
                               fontSize: 11.5,
@@ -272,7 +287,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
                           fontSize: 14,
                         ),
                         children: [
-                          const TextSpan(text: 'Made with ❤️ by '),
+                          const TextSpan(text: 'Made with \u2764\uFE0F by '),
                           TextSpan(
                             text: 'Mohammad Kaif',
                             style: const TextStyle(
@@ -302,7 +317,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
                         ),
                         children: [
                           const TextSpan(
-                            text: 'Copyright © 2026 ',
+                            text: 'Copyright \u00A9 2026 ',
                           ),
                           TextSpan(
                             text: 'Atomprod',
