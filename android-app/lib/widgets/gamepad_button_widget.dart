@@ -44,6 +44,7 @@ class GamepadButtonWidget extends StatefulWidget {
 
 class _GamepadButtonWidgetState extends State<GamepadButtonWidget> {
   bool _pressed = false;
+  int? _activePointer;
 
   void _set(bool v) {
     if (_pressed == v) return;
@@ -51,16 +52,28 @@ class _GamepadButtonWidgetState extends State<GamepadButtonWidget> {
     widget.onChanged(v);
   }
 
+  void _handleDown(PointerDownEvent event) {
+    if (_activePointer != null) return;
+    _activePointer = event.pointer;
+    _set(true);
+  }
+
+  void _handleUp(PointerEvent event) {
+    if (event.pointer != _activePointer) return;
+    _activePointer = null;
+    _set(false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final baseColor = widget.solid ? widget.color : widget.color.withOpacity(0.18);
     final pressedColor = widget.solid ? Color.lerp(widget.color, Colors.white, 0.35)! : widget.color.withOpacity(0.9);
 
-    return GestureDetector(
-      onTapDown: (_) => _set(true),
-      onTapUp: (_) => _set(false),
-      onTapCancel: () => _set(false),
+    return Listener(
       behavior: HitTestBehavior.opaque,
+      onPointerDown: _handleDown,
+      onPointerUp: _handleUp,
+      onPointerCancel: _handleUp,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 60),
         width: widget.pill ? widget.size * 1.8 : widget.size,

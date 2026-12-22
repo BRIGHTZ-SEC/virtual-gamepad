@@ -13,6 +13,7 @@ class DpadWidget extends StatefulWidget {
 
 class _DpadWidgetState extends State<DpadWidget> {
   bool up = false, down = false, left = false, right = false;
+  int? _activePointer;
 
   void _update(Offset local) {
     final s = widget.size;
@@ -39,18 +40,37 @@ class _DpadWidgetState extends State<DpadWidget> {
   }
 
   void _reset() {
+    if (!up && !down && !left && !right) return;
     setState(() => up = down = left = right = false);
     widget.onChanged(up: false, down: false, left: false, right: false);
+  }
+
+  void _handleDown(PointerDownEvent event) {
+    if (_activePointer != null) return;
+    _activePointer = event.pointer;
+    _update(event.localPosition);
+  }
+
+  void _handleMove(PointerMoveEvent event) {
+    if (event.pointer != _activePointer) return;
+    _update(event.localPosition);
+  }
+
+  void _handleUp(PointerEvent event) {
+    if (event.pointer != _activePointer) return;
+    _activePointer = null;
+    _reset();
   }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.size;
-    return GestureDetector(
-      onPanStart: (d) => _update(d.localPosition),
-      onPanUpdate: (d) => _update(d.localPosition),
-      onPanEnd: (_) => _reset(),
-      onPanCancel: _reset,
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: _handleDown,
+      onPointerMove: _handleMove,
+      onPointerUp: _handleUp,
+      onPointerCancel: _handleUp,
       child: Container(
         width: s,
         height: s,
